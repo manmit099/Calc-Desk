@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Calc Desk – Multifunction Calculator</title>
+<meta name="claude:search" content="A three-in-one calculator web app. It has a scientific calculator with trig, logs, powers and factorials, a currency converter with editable exchange rates, a date and time calculator for differences and adding or subtracting durations, a time zone converter with a world clock list, and a financial calculator for loan EMI, SIP, compound interest and GST. Styled like a handheld calculator with an LCD-style display. Also known as a multifunction calculator or calculator suite.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600&family=Share+Tech+Mono&display=swap">
+<style>
+:root{--bg:#dfe3e6;--body:#f3f5f6;--tx:#1b2328;--mut:#5d6a72;--key:#e4e8ea;--keyh:#d3d9dc;--fn:#cfe0e3;--eq:#e8731f;--eqt:#fff;--lcd:#c9d8b6;--lcdt:#1f2a17;--bd:#c3cacf;--ac:#0f6b73}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--body:#1c2327;--tx:#e6ecee;--mut:#93a1a8;--key:#2a343a;--keyh:#36434a;--fn:#23424a;--eq:#f08a3c;--eqt:#1b1208;--lcd:#9fb28a;--lcdt:#141c0e;--bd:#37444b;--ac:#5fc3cc}}
+:root[data-theme="dark"]{--bg:#12171a;--body:#1c2327;--tx:#e6ecee;--mut:#93a1a8;--key:#2a343a;--keyh:#36434a;--fn:#23424a;--eq:#f08a3c;--eqt:#1b1208;--lcd:#9fb28a;--lcdt:#141c0e;--bd:#37444b;--ac:#5fc3cc}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Sora,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;justify-content:center;padding:20px 12px}
+main{width:100%;max-width:440px}
+h1{font-size:1.05rem;font-weight:600;margin:0 0 12px 4px;letter-spacing:.01em}
+.tabs{display:flex;gap:4px;background:var(--body);border:1px solid var(--bd);border-radius:12px;padding:4px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-size:.85rem;padding:9px 4px;border-radius:9px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--ac);color:var(--body);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.panel{background:var(--body);border:1px solid var(--bd);border-radius:18px;padding:14px}
+.panel[hidden]{display:none}
+.lcd{background:var(--lcd);color:var(--lcdt);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-family:"Share Tech Mono",ui-monospace,Menlo,monospace;text-align:right;box-shadow:inset 0 2px 6px rgba(0,0,0,.25)}
+.lcd .ex{min-height:1.4em;font-size:1rem;opacity:.75;overflow-x:auto;white-space:nowrap}
+.lcd .re{font-size:2.1rem;line-height:1.2;overflow-x:auto;white-space:nowrap}
+.lcd .md{font-size:.75rem;float:left;opacity:.7}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.grid button{border:0;border-radius:10px;background:var(--key);color:var(--tx);font:inherit;font-size:.95rem;padding:13px 0;cursor:pointer}
+.grid button:hover{background:var(--keyh)}
+.grid button:active{transform:translateY(1px)}
+.grid .f{background:var(--fn);font-size:.85rem}
+.grid .eq{background:var(--eq);color:var(--eqt);font-weight:600;grid-column:span 3}
+.grid .w{grid-column:span 1}
+label{display:block;font-size:.8rem;color:var(--mut);margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:.95rem;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--key);color:var(--tx)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.row3 label{font-size:.72rem}
+.out{margin-top:14px}
+.out .big{font-family:"Share Tech Mono",ui-monospace,monospace;font-size:1.5rem}
+.out p{margin:4px 0;color:var(--mut);font-size:.85rem}
+.swap{margin:10px 0 0;background:var(--fn);border:0;border-radius:10px;padding:9px 12px;font:inherit;font-size:.85rem;color:var(--tx);cursor:pointer}
+h2{font-size:.95rem;margin:18px 0 4px}
+.note{font-size:.78rem;color:var(--mut);margin:10px 0 0}
+details{margin-top:14px}summary{cursor:pointer;font-size:.85rem;color:var(--ac)}
+.rates{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;margin-top:8px}
+.rates label{margin:0;display:flex;align-items:center;gap:6px;color:var(--tx)}
+.rates input{padding:6px 8px}
+hr{border:0;border-top:1px solid var(--bd);margin:18px 0 0}
+:root{--bg1:#d3eaf1;--bg2:#ece0f7;--num:#ffffff;--numt:#14232b;--opb:#1f7a8c;--opt:#ffffff;--fnb:#e4dbfa;--fnt:#35247a;--clr:#fbd5d5;--clrt:#8a1f1f;--tint:#e8f3f6;--c1:#1f7a8c;--c2:#e8731f;--c3:#7a4fd6}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0f1a20;--bg2:#1a1426;--num:#3a4a53;--numt:#f2f7f9;--opb:#2aa3b8;--opt:#04181c;--fnb:#3a3160;--fnt:#e0d8ff;--clr:#5a2a2e;--clrt:#ffd6d6;--tint:#16313a;--c2:#f08a3c;--c3:#a98bff}}
+:root[data-theme="dark"]{--bg1:#0f1a20;--bg2:#1a1426;--num:#3a4a53;--numt:#f2f7f9;--opb:#2aa3b8;--opt:#04181c;--fnb:#3a3160;--fnt:#e0d8ff;--clr:#5a2a2e;--clrt:#ffd6d6;--tint:#16313a;--c2:#f08a3c;--c3:#a98bff}
+body{background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed}
+main{max-width:480px}
+h1{font-size:1.3rem}
+.panel{border-top:5px solid var(--c1)}
+#cur{border-top-color:var(--c2)}
+#dt{border-top-color:var(--c3)}
+.lcd{padding:14px 16px}
+.lcd .ex{font-size:1.1rem;min-height:1.6em}
+.lcd .re{font-size:2.7rem}
+.grid{gap:8px}
+.grid button{font-size:1.05rem;padding:16px 0;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.grid .n{background:var(--num);color:var(--numt);font-weight:600;font-size:1.25rem}
+.grid .o{background:var(--opb);color:var(--opt);font-size:1.35rem}
+.grid .f{background:var(--fnb);color:var(--fnt);font-size:.95rem}
+.grid .c{background:var(--clr);color:var(--clrt);font-weight:600}
+.grid .eq{font-size:1.5rem}
+.grid button.n:hover{background:var(--num);filter:brightness(.94)}
+.grid button.o:hover{background:var(--opb);filter:brightness(1.12)}
+.grid button.f:hover{background:var(--fnb);filter:brightness(.95)}
+.grid button.c:hover{background:var(--clr);filter:brightness(.95)}
+.grid button.eq:hover{background:var(--eq);filter:brightness(1.08)}
+.out{background:var(--tint);border-radius:12px;padding:12px 14px}
+.out .big{font-size:1.7rem}
+#cur .out .big{color:var(--c2)}
+#dt .out .big{color:var(--c3)}
+#dt h2{color:var(--c3)}
+#dt .row{grid-template-columns:1fr}
+.row3{grid-template-columns:repeat(auto-fit,minmax(72px,1fr));align-items:end}
+input{min-width:0;min-height:44px;-webkit-appearance:none;appearance:none;text-align:left}
+input[type=datetime-local]{display:block;width:100%}
+select{min-height:44px}
+.tabs{overflow-x:auto}
+.tabs button{flex:1 0 auto;white-space:nowrap;padding:9px 10px}
+#tz{border-top-color:#2e9e6b}
+#fin{border-top-color:#c79a12}
+#tz .out .big{color:#2e9e6b}
+#tz h2,#fin h2{color:var(--ac)}
+.tzr{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.tzr:last-child{border-bottom:0}
+.tzr small{color:var(--mut);margin-left:4px}
+.tzr span:last-child{font-family:'Share Tech Mono',ui-monospace,monospace;text-align:right}
+.tzr .hl{color:#c79a12;font-size:1.25rem}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 10px}
+#tzlist .tzr{padding:8px 2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Calc Desk</h1>
+<div class="tabs" role="tablist">
+<button role="tab" aria-selected="true" data-t="sci">Scientific</button>
+<button role="tab" aria-selected="false" data-t="cur">Currency</button>
+<button role="tab" aria-selected="false" data-t="dt">Date and time</button>
+<button role="tab" aria-selected="false" data-t="tz">Time zone</button>
+<button role="tab" aria-selected="false" data-t="fin">Financial</button>
+</div>
+
+<section class="panel" id="sci">
+<div class="lcd"><span class="md" id="mode">DEG</span><div class="ex" id="ex"></div><div class="re" id="re">0</div></div>
+<div class="grid" id="keys"></div>
+</section>
+
+<section class="panel" id="cur" hidden>
+<label for="amt">Amount</label><input id="amt" type="number" value="100" step="any">
+<div class="row"><div><label for="from">From</label><select id="from"></select></div><div><label for="to">To</label><select id="to"></select></div></div>
+<button class="swap" id="swap" type="button">Swap currencies</button>
+<button class="swap" id="liveRates" type="button">Use live exchange rates</button>
+<p class="note" id="currencyStatus">Live rates are loaded from the Python backend when you click the button.</p>
+<div class="out"><div class="big" id="cres"></div><p id="cunit"></p></div>
+<details><summary>Edit exchange rates</summary>
+<p class="note">Rates are reference values per 1 USD, not live. This hosted page can’t fetch live rates, so update any rate here and the converter uses it.</p>
+<div class="rates" id="rates"></div></details>
+</section>
+
+<section class="panel" id="dt" hidden>
+<h2 style="margin-top:0">Difference between two dates</h2>
+<div class="row"><div><label for="d1">Start</label><input id="d1" type="datetime-local"></div><div><label for="d2">End</label><input id="d2" type="datetime-local"></div></div>
+<div class="out"><div class="big" id="dres"></div><p id="dtot"></p></div>
+<hr>
+<h2>Add or subtract time</h2>
+<label for="d3">Start date and time</label><input id="d3" type="datetime-local">
+<div class="row3">
+<div><label for="ay">Years</label><input id="ay" type="number" value="0"></div>
+<div><label for="am">Months</label><input id="am" type="number" value="0"></div>
+<div><label for="ad">Days</label><input id="ad" type="number" value="30"></div>
+<div><label for="ah">Hours</label><input id="ah" type="number" value="0"></div>
+<div><label for="ai">Mins</label><input id="ai" type="number" value="0"></div>
+</div>
+<label for="sg">Operation</label><select id="sg"><option value="1">Add</option><option value="-1">Subtract</option></select>
+<div class="out"><div class="big" id="ares"></div></div>
+</section>
+<section class='panel' id='tz' hidden>
+<label for='tzt' style='margin-top:0'>Date and time</label><input id='tzt' type='datetime-local'>
+<div class='row'><div><label for='tzf'>From</label><select id='tzf'></select></div><div><label for='tzo'>To</label><select id='tzo'></select></div></div>
+<button class='swap' id='tznow' type='button'>Use current time</button>
+<div class='out'><div class='big' id='tzres'></div><p id='tzsub'></p></div>
+<h2>Same moment around the world</h2><div id='tzlist'></div>
+</section>
+
+<section class='panel' id='fin' hidden>
+<label for='ft' style='margin-top:0'>Calculator</label><select id='ft'></select>
+<div class='fgrid' id='ff'></div>
+<div class='out' id='fres'></div>
+<p class='note'>Estimates only. Investment returns are not guaranteed, and results exclude fees and taxes unless stated.</p>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));
+  ['sci','cur','dt','tz','fin'].forEach(id=>$('#'+id).hidden=id!==b.dataset.t);
+});
+
+/* Scientific calculator */
+let ex='',deg=true,ans=0,done=false;
+const rows=[['Deg','mode','f'],['(','('],[')',')'],['AC','ac','f'],['⌫','bs','f'],
+['sin','sin(','f'],['cos','cos(','f'],['tan','tan(','f'],['ln','ln(','f'],['log','log(','f'],
+['sin⁻¹','asin(','f'],['cos⁻¹','acos(','f'],['tan⁻¹','atan(','f'],['√','√(','f'],['x²','^2','f'],
+['π','π','f'],['e','e','f'],['n!','!','f'],['xʸ','^','f'],['÷','÷','f'],
+['7','7'],['8','8'],['9','9'],['×','×','f'],['%','%','f'],
+['4','4'],['5','5'],['6','6'],['−','−','f'],['Ans','Ans','f'],
+['1','1'],['2','2'],['3','3'],['+','+','f'],['1/x','1/(','f'],
+['0','0'],['.','.'],['=','=','eq']];
+const K=$('#keys');
+rows.forEach(([l,v,c])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.className=c==='eq'?'eq':/^[0-9.]$/.test(v)?'n':/^[×÷−+]$/.test(v)?'o':(v==='ac'||v==='bs')?'c':'f';b.onclick=()=>press(v);if(v==='mode')b.id='degbtn';K.appendChild(b)});
+const F={sin:x=>Math.sin(deg?x*Math.PI/180:x),cos:x=>Math.cos(deg?x*Math.PI/180:x),tan:x=>Math.tan(deg?x*Math.PI/180:x),
+asin:x=>Math.asin(x)*(deg?180/Math.PI:1),acos:x=>Math.acos(x)*(deg?180/Math.PI:1),atan:x=>Math.atan(x)*(deg?180/Math.PI:1),
+ln:Math.log,log:Math.log10,sqrt:Math.sqrt,PI:Math.PI,E:Math.E,fact:n=>{if(n<0||n!==Math.floor(n)||n>170)return NaN;let r=1;for(let i=2;i<=n;i++)r*=i;return r}};
+function evalExp(s){
+  let open=(s.match(/\(/g)||[]).length-(s.match(/\)/g)||[]).length;
+  if(open>0)s+=')'.repeat(open);
+  let t=s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').replace(/π/g,'PI').replace(/√/g,'sqrt').replace(/\^/g,'**').replace(/%/g,'/100').replace(/Ans/g,'('+ans+')').replace(/\be\b/g,'E');
+  t=t.replace(/(\d+\.?\d*|\([^()]*\))!/g,'fact($1)');
+  t=t.replace(/(\d|\))\s*(PI|E\b|sqrt|sin|cos|tan|asin|acos|atan|ln|log|fact|\()/g,'$1*$2');
+  if(!/^[\d+\-*\/().\sA-Za-z_]+$/.test(t))throw 0;
+  const ids=t.match(/[A-Za-z_]+/g)||[];
+  if(ids.some(i=>!(i in F)))throw 0;
+  const r=new Function(...Object.keys(F),'return '+t)(...Object.values(F));
+  if(typeof r!=='number'||!isFinite(r))throw 0;
+  return +r.toPrecision(12);
+}
+function show(){
+  $('#ex').textContent=ex;
+  let r='0';
+  if(ex){try{r=String(evalExp(ex))}catch(e){r=done?'Error':(ex?'…':'0')}}
+  $('#re').textContent=r;
+  $('#mode').textContent=deg?'DEG':'RAD';
+  $('#degbtn').textContent=deg?'Deg':'Rad';
+}
+function press(v){
+  if(v==='mode'){deg=!deg}
+  else if(v==='ac'){ex='';done=false}
+  else if(v==='bs'){ex=done?'':ex.replace(/(sin|cos|tan|asin|acos|atan|ln|log|Ans)\($|Ans$|.$/u,'');done=false}
+  else if(v==='='){if(!ex)return;try{ans=evalExp(ex);ex=String(ans);done=true;show();$('#ex').textContent='';return}catch(e){$('#re').textContent='Error';return}}
+  else{
+    if(done&&/^[\d.π]|^[a-zA-Z√(]/.test(v)&&v!=='Ans'||done&&v==='Ans')ex='';
+    done=false;ex+=v;
+  }
+  show();
+}
+document.addEventListener('keydown',e=>{
+  if($('#sci').hidden||e.ctrlKey||e.metaKey||e.target.closest('input,select'))return;
+  const k=e.key;
+  if(/^[0-9.+()%]$/.test(k))press(k);
+  else if(k==='-')press('−');else if(k==='*')press('×');else if(k==='/'){e.preventDefault();press('÷')}
+  else if(k==='^')press('^');else if(k==='!')press('!');
+  else if(k==='Enter'||k==='='){e.preventDefault();press('=')}
+  else if(k==='Backspace')press('bs');else if(k==='Escape')press('ac');
+});
+show();
+
+/* Currency */
+const rate={USD:1,INR:89,EUR:.86,GBP:.75,JPY:155,AUD:1.52,CAD:1.39,CHF:.8,CNY:7.1,AED:3.6725,SGD:1.3,SAR:3.75,ZAR:17.5};
+const names={USD:'US dollar',INR:'Indian rupee',EUR:'Euro',GBP:'British pound',JPY:'Japanese yen',AUD:'Australian dollar',CAD:'Canadian dollar',CHF:'Swiss franc',CNY:'Chinese yuan',AED:'UAE dirham',SGD:'Singapore dollar',SAR:'Saudi riyal',ZAR:'South African rand'};
+const opts=Object.keys(rate).map(c=>`<option value="${c}">${c} – ${names[c]}</option>`).join('');
+$('#from').innerHTML=opts;$('#to').innerHTML=opts;$('#from').value='USD';$('#to').value='INR';
+$('#rates').innerHTML=Object.keys(rate).filter(c=>c!=='USD').map(c=>`<label>${c}<input type="number" step="any" data-c="${c}" value="${rate[c]}"></label>`).join('');
+function conv(){
+  const a=parseFloat($('#amt').value),f=$('#from').value,t=$('#to').value;
+  if(isNaN(a)){$('#cres').textContent='Enter an amount';$('#cunit').textContent='';return}
+  const r=v=>v.toLocaleString(undefined,{maximumFractionDigits:4});
+  $('#cres').textContent=r(a/rate[f]*rate[t])+' '+t;
+  $('#cunit').textContent='1 '+f+' = '+r(rate[t]/rate[f])+' '+t;
+}
+['amt','from','to'].forEach(i=>$('#'+i).addEventListener('input',conv));
+$('#swap').onclick=()=>{const f=$('#from').value;$('#from').value=$('#to').value;$('#to').value=f;conv()};
+$('#rates').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(v>0){rate[e.target.dataset.c]=v;conv()}});
+conv();
+
+/* Date and time */
+const p=n=>String(n).padStart(2,'0');
+const loc=d=>`${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+const now=new Date();now.setSeconds(0,0);
+const wk=new Date(now);wk.setDate(wk.getDate()+30);
+$('#d1').value=loc(now);$('#d2').value=loc(wk);$('#d3').value=loc(now);
+function diff(){
+  let a=new Date($('#d1').value),b=new Date($('#d2').value);
+  if(isNaN(a)||isNaN(b)){$('#dres').textContent='Pick both dates';$('#dtot').textContent='';return}
+  const neg=b<a;if(neg)[a,b]=[b,a];
+  let y=b.getFullYear()-a.getFullYear(),m=b.getMonth()-a.getMonth(),d=b.getDate()-a.getDate(),h=b.getHours()-a.getHours(),i=b.getMinutes()-a.getMinutes();
+  if(i<0){i+=60;h--}if(h<0){h+=24;d--}
+  if(d<0){d+=new Date(b.getFullYear(),b.getMonth(),0).getDate();m--}
+  if(m<0){m+=12;y--}
+  const parts=[[y,'y'],[m,'mo'],[d,'d'],[h,'h'],[i,'min']].filter(x=>x[0]).map(x=>x[0]+' '+x[1]);
+  $('#dres').textContent=(neg?'−':'')+(parts.join(' ')||'0 min');
+  const ms=b-a,days=ms/864e5,f=n=>n.toLocaleString(undefined,{maximumFractionDigits:2});
+  $('#dtot').textContent=`${f(days)} days · ${f(days/7)} weeks · ${f(ms/36e5)} hours · ${f(ms/6e4)} minutes`;
+}
+function add(){
+  const d=new Date($('#d3').value);
+  if(isNaN(d)){$('#ares').textContent='Pick a start date';return}
+  const s=+$('#sg').value,n=id=>(parseInt($(id).value)||0)*s;
+  d.setFullYear(d.getFullYear()+n('#ay'));d.setMonth(d.getMonth()+n('#am'));d.setDate(d.getDate()+n('#ad'));d.setHours(d.getHours()+n('#ah'));d.setMinutes(d.getMinutes()+n('#ai'));
+  $('#ares').textContent=d.toLocaleString(undefined,{weekday:'short',year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+}
+['d1','d2'].forEach(i=>$('#'+i).addEventListener('input',diff));
+['d3','ay','am','ad','ah','ai','sg'].forEach(i=>$('#'+i).addEventListener('input',add));
+diff();add();
+/* Time zone */
+const ZONES=[['Asia/Kolkata','India (Kolkata)'],['UTC','UTC'],['America/New_York','New York'],['America/Chicago','Chicago'],['America/Los_Angeles','Los Angeles'],['America/Sao_Paulo','São Paulo'],['Europe/London','London'],['Europe/Paris','Paris'],['Europe/Berlin','Berlin'],['Africa/Johannesburg','Johannesburg'],['Asia/Dubai','Dubai'],['Asia/Singapore','Singapore'],['Asia/Shanghai','Shanghai'],['Asia/Tokyo','Tokyo'],['Australia/Sydney','Sydney'],['Pacific/Auckland','Auckland']];
+const zopts=ZONES.map(([z,n])=>`<option value='${z}'>${n}</option>`).join('');
+$('#tzf').innerHTML=zopts;$('#tzo').innerHTML=zopts;$('#tzf').value='Asia/Kolkata';$('#tzo').value='America/New_York';
+function zparts(ts,z){const o={};new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(ts).forEach(x=>o[x.type]=x.value);return o}
+function zoff(ts,z){const o=zparts(ts,z);return Date.UTC(+o.year,o.month-1,+o.day,+o.hour%24,+o.minute,+o.second)-ts}
+function toInstant(s,z){const m=s.match(/^(\d+)-(\d+)-(\d+)T(\d+):(\d+)/);if(!m)return NaN;const g=Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]);let t=g-zoff(g,z);t=g-zoff(t,z);return t}
+const zfmt=(t,z)=>new Date(t).toLocaleString(undefined,{timeZone:z,weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const zlab=(t,z)=>new Intl.DateTimeFormat('en-US',{timeZone:z,timeZoneName:'shortOffset'}).formatToParts(t).find(x=>x.type==='timeZoneName').value;
+const nowIn=z=>{const o=zparts(Math.floor(Date.now()/60000)*60000,z);return `${o.year}-${o.month}-${o.day}T${o.hour}:${o.minute}`};
+function tz(){
+  const f=$('#tzf').value,o=$('#tzo').value,t=toInstant($('#tzt').value,f);
+  if(isNaN(t)){$('#tzres').textContent='Pick a date and time';$('#tzsub').textContent='';$('#tzlist').innerHTML='';return}
+  const nm=z=>ZONES.find(x=>x[0]===z)[1];
+  $('#tzres').textContent=zfmt(t,o);$('#tzsub').textContent=nm(o)+' · '+zlab(t,o);
+  $('#tzlist').innerHTML=ZONES.map(([z,n])=>`<div class='tzr'><span>${n}<small>${zlab(t,z)}</small></span><span>${zfmt(t,z)}</span></div>`).join('');
+}
+['tzt','tzf','tzo'].forEach(i=>$('#'+i).addEventListener('input',tz));
+$('#tznow').onclick=()=>{$('#tzt').value=nowIn($('#tzf').value);tz()};
+$('#tzt').value=nowIn('Asia/Kolkata');tz();
+
+/* Financial */
+const FT={
+ emi:{n:'Loan EMI',f:[['Loan amount',1000000],['Interest rate (% per year)',8.5],['Tenure (years)',20]],c:(a,r,y)=>{const i=r/1200,n=y*12,e=i?a*i*Math.pow(1+i,n)/(Math.pow(1+i,n)-1):a/n;return[['Monthly EMI',e],['Total interest',e*n-a],['Total payment',e*n]]}},
+ sip:{n:'SIP (monthly investment)',f:[['Monthly investment',10000],['Expected return (% per year)',12],['Period (years)',10]],c:(p,r,y)=>{const i=r/1200,n=y*12,v=i?p*((Math.pow(1+i,n)-1)/i)*(1+i):p*n;return[['Amount invested',p*n],['Estimated returns',v-p*n],['Future value',v]]}},
+ lump:{n:'Compound interest',f:[['Principal',100000],['Interest rate (% per year)',8],['Period (years)',5],['Compounded per year',12]],c:(p,r,y,m)=>{const v=p*Math.pow(1+r/100/m,m*y);return[['Interest earned',v-p],['Final amount',v]]}},
+ gst:{n:'GST / tax',f:[['Amount',1000],['Tax rate (%)',18],['Mode',1,[['1','Add tax to amount'],['2','Remove tax from amount']]]],c:(a,r,m)=>{const b=m===2?a/(1+r/100):a,t=b*r/100;return[['Price before tax',b],['Tax',t],['Total',b+t]]}}
+};
+const ft=$('#ft');
+ft.innerHTML=Object.entries(FT).map(([k,v])=>`<option value='${k}'>${v.n}</option>`).join('');
+function fform(){
+  const t=FT[ft.value];
+  $('#ff').innerHTML=t.f.map(([l,d,o],i)=>`<div><label for='f${i}'>${l}</label>`+(o?`<select id='f${i}'>${o.map(([v,n])=>`<option value='${v}'>${n}</option>`).join('')}</select>`:`<input id='f${i}' type='number' step='any' min='0' value='${d}'>`)+'</div>').join('');
+  fcalc();
+}
+function fcalc(){
+  const t=FT[ft.value],v=t.f.map((_,i)=>parseFloat($('#f'+i).value));
+  let rs=null;
+  if(!v.some(x=>isNaN(x)||x<0)){try{rs=t.c(...v)}catch(e){}}
+  if(!rs||rs.some(([,x])=>!isFinite(x))){$('#fres').innerHTML='<p>Enter valid positive numbers.</p>';return}
+  $('#fres').innerHTML=rs.map(([l,x],i)=>`<div class='tzr'><span>${l}</span><span class='${i===rs.length-1?'hl':''}'>${x.toLocaleString(undefined,{maximumFractionDigits:2})}</span></div>`).join('');
+}
+$('#ff').addEventListener('input',fcalc);ft.onchange=fform;fform();
+</script>
+
+<script>
+/*
+  Calc Desk backend connection:
+  - Currency conversion uses the Python API when live rates are requested.
+  - Financial calculations are sent to the Python API.
+  - The rest of the original calculator continues to work in the browser.
+*/
+const API_BASE = ""; // Same-origin deployment. For local development, use http://127.0.0.1:8000 if needed.
+
+async function loadLiveCurrencyRates() {
+  const status = document.getElementById("currencyStatus");
+  const button = document.getElementById("liveRates");
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const amount = Number(document.getElementById("amt").value);
+
+  button.disabled = true;
+  status.textContent = "Getting the latest exchange rate...";
+  try {
+    const response = await fetch(`${API_BASE}/api/currency/convert?amount=${encodeURIComponent(amount)}&from_currency=${encodeURIComponent(from)}&to_currency=${encodeURIComponent(to)}`);
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Could not load exchange rates.");
+    document.getElementById("cres").textContent =
+      `${Number(data.converted_amount).toLocaleString(undefined, {maximumFractionDigits: 4})} ${data.to}`;
+    document.getElementById("cunit").textContent =
+      `Live rate: 1 ${data.from} = ${Number(data.exchange_rate).toLocaleString(undefined, {maximumFractionDigits: 6})} ${data.to}`;
+    status.textContent = `Live exchange rate updated. Provider: ${data.provider}.`;
+  } catch (error) {
+    status.textContent = `Live rates unavailable: ${error.message}. You can still use the editable reference rates below.`;
+  } finally {
+    button.disabled = false;
+  }
+}
+document.getElementById("liveRates").addEventListener("click", loadLiveCurrencyRates);
+
+// Send financial calculator inputs to FastAPI and display the server-calculated result.
+async function calculateFinancialWithBackend() {
+  const type = document.getElementById("ft").value;
+  const fields = [...document.querySelectorAll("#ff input, #ff select")];
+  const values = fields.map(el => Number(el.value));
+  if (values.some(value => !Number.isFinite(value) || value < 0)) return;
+
+  const payload = { calculator: type, values };
+  try {
+    const response = await fetch(`${API_BASE}/api/financial/calculate`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(payload)
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.detail || "Calculation failed.");
+    document.getElementById("fres").innerHTML = data.results.map((item, index) =>
+      `<div class="tzr"><span>${item.label}</span><span class="${index === data.results.length - 1 ? "hl" : ""}">${Number(item.value).toLocaleString(undefined, {maximumFractionDigits: 2})}</span></div>`
+    ).join("");
+  } catch (error) {
+    document.getElementById("fres").innerHTML = `<p>Backend unavailable. The calculator's local result may still be shown. (${error.message})</p>`;
+  }
+}
+document.getElementById("ff").addEventListener("input", calculateFinancialWithBackend);
+document.getElementById("ft").addEventListener("change", () => setTimeout(calculateFinancialWithBackend, 0));
+</script>
+
+</body>
+</html>
